@@ -386,7 +386,9 @@ mod tests {
     #[test]
     fn hwnd_kimlik_ayristirma() {
         assert!(parse_hwnd("hwnd:0x1234").is_ok());
+        assert!(parse_hwnd("hwnd:0xABCDEF").is_ok());
         assert!(parse_hwnd("hwnd:0x0").is_err());
+        assert!(parse_hwnd("hwnd:0xZZZZ").is_err());
         assert!(parse_hwnd(":1.42/org/a11y").is_err());
     }
 
@@ -395,6 +397,8 @@ mod tests {
         assert_eq!(rol_adi(UIA_ButtonControlTypeId), "button");
         assert_eq!(rol_adi(UIA_EditControlTypeId), "entry");
         assert_eq!(rol_adi(UIA_ListItemControlTypeId), "list item");
+        assert_eq!(rol_adi(UIA_CheckBoxControlTypeId), "check box");
+        assert_eq!(rol_adi(UIA_StatusBarControlTypeId), "status");
     }
 
     #[test]
@@ -418,8 +422,27 @@ mod tests {
                 actions: vec![],
                 depth: 2,
             },
+            Row {
+                path: "/uia/1".into(),
+                role: "list item".into(),
+                name: String::new(),
+                text: String::new(),
+                selected: false,
+                actions: vec!["select".into()],
+                depth: 1,
+            },
+            Row {
+                path: "/uia/1/0".into(),
+                role: "label".into(),
+                name: String::new(),
+                text: "Blue".into(),
+                selected: false,
+                actions: vec![],
+                depth: 2,
+            },
         ];
         etiket_tamamla(&mut rows);
         assert_eq!(rows[0].name, "Green");
+        assert_eq!(rows[2].name, "Blue");
     }
 }

@@ -213,6 +213,10 @@ fn main() -> Result<()> {
     if !args.is_empty() {
         return tokio::runtime::Runtime::new()?.block_on(komut_satiri(&args));
     }
+    #[cfg(all(target_os = "windows", not(debug_assertions)))]
+    unsafe {
+        let _ = windows::Win32::System::Console::FreeConsole();
+    }
     tauri::Builder::default()
         .manage(Mutex::new(Oturum::yeni(dizin()?)))
         .invoke_handler(tauri::generate_handler![istek])

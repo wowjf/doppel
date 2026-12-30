@@ -35,6 +35,22 @@ func TestParseWindowRows_MatchesRustFormat(t *testing.T) {
 	}
 }
 
+func TestParseWindowRows_HandlesNestedDepthAndRejectsGaps(t *testing.T) {
+	nested := "[0] {\"actions\":[],\"name\":\"Main\",\"role\":\"window\",\"selected\":false,\"text\":\"\"}\n  [1] {\"actions\":[\"click\"],\"name\":\"Save\",\"role\":\"button\",\"selected\":false,\"text\":\"\"}"
+	rows, err := contract.ParseWindowRows(nested)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(rows) != 2 || rows[0].Depth != 0 || rows[1].Depth != 1 {
+		t.Fatalf("unexpected depth parsing: %+v", rows)
+	}
+
+	gapped := "[0] {\"actions\":[],\"name\":\"Main\",\"role\":\"window\",\"selected\":false,\"text\":\"\"}\n[2] {\"actions\":[\"click\"],\"name\":\"Save\",\"role\":\"button\",\"selected\":false,\"text\":\"\"}"
+	if _, err := contract.ParseWindowRows(gapped); err == nil {
+		t.Fatal("expected error for non-sequential row index, got nil")
+	}
+}
+
 func TestValidatePlan_AcceptsValidDemoBatch(t *testing.T) {
 	rows, err := contract.ParseWindowRows(demoWindowText)
 	if err != nil {

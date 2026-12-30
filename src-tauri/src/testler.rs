@@ -111,3 +111,21 @@ async fn kip_ve_satirlar_kontrol_edilir() {
     assert!(serde_json::from_str::<Istek>(r#"{"op":"demo","value":"Ada","pid":2}"#).is_err());
     assert!(serde_json::from_str::<Action>(r#"{"op":"shell","target":1}"#).is_err());
 }
+
+#[test]
+fn mcp_ayari_platform_bayragini_uretir() {
+    let w = Window {
+        pid: 42,
+        window: "hwnd:0x1234".into(),
+        title: "Test".into(),
+    };
+    let cikti = ayar(&Some(w)).unwrap();
+    let args = cikti["mcpServers"]["doppel"]["args"].as_array().unwrap();
+    assert_eq!(args[0], "--mcp");
+    #[cfg(target_os = "windows")]
+    assert_eq!(args[1], "--uia");
+    #[cfg(not(target_os = "windows"))]
+    assert_eq!(args[1], "--atspi");
+    assert_eq!(args[2], "42");
+    assert_eq!(args[3], "hwnd:0x1234");
+}
